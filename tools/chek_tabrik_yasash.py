@@ -3,7 +3,7 @@ Chek pastidagi yangi yil tabrigi rasmini yasaydi → pos/receipt_newyear.py.
 
     python tools/chek_tabrik_yasash.py [yil]
 
-Rasm: «YANGI YILINGIZ BILAN!» + yil + Instagram, oq fonda qora yozuv
+Rasm: «2027-YIL — SEVIMLI YILINGIZ BO'LSIN!» + Instagram, oq fonda qora yozuv
 (ESC/POS raster, GS v 0). Kerak: Pillow va DejaVu Sans Bold shrifti.
 Keyingi yil uchun: shu skriptni yangi yil bilan ishga tushirib,
 pos/printer.py dagi NEW_YEAR_FROM / NEW_YEAR_UNTIL sanalarini surish kifoya.
@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 INSTAGRAM = "Instagram: @sevimlimarket.uz"
-GREETING = "YANGI YILINGIZ BILAN!"
+GREETING = "SEVIMLI YILINGIZ BO'LSIN!"
 
 
 def _snowflake(d, cx, cy, r, w):
@@ -53,13 +53,13 @@ def banner(width: int, height: int, year: str) -> Image.Image:
     d.rounded_rectangle((3 * u, 3 * u, W - 3 * u, H - 3 * u),
                         radius=18 * u, outline=0, width=round(3 * u))
     cx = W / 2
-    _text(d, cx, 17 * u, GREETING, round(37 * u))
-    yw, yh = _text(d, cx, 60 * u, year, round(62 * u))
-    ycy = 60 * u + yh / 2
+    yw, yh = _text(d, cx, 15 * u, f"{year}-YIL", round(56 * u))
+    ycy = 15 * u + yh / 2
     for s in (-1, 1):
-        _snowflake(d, cx + s * (yw / 2 + 62 * u), ycy, 24 * u, round(4 * u))
-        _snowflake(d, cx + s * (yw / 2 + 128 * u), ycy - 6 * u, 13 * u,
+        _snowflake(d, cx + s * (yw / 2 + 50 * u), ycy, 22 * u, round(4 * u))
+        _snowflake(d, cx + s * (yw / 2 + 104 * u), ycy - 6 * u, 12 * u,
                    round(3 * u))
+    _text(d, cx, 75 * u, GREETING, round(33 * u))
     d.line((60 * u, 128 * u, W - 60 * u, 128 * u), fill=0, width=round(2 * u))
     _text(d, cx, 142 * u, INSTAGRAM, round(27 * u))
     im = im.resize((width, height), Image.LANCZOS)
@@ -84,7 +84,7 @@ def main():
     root = Path(__file__).resolve().parent.parent
     b80, b58 = banner(576, 196, year), banner(384, 129, year)
     out = f'''"""
-Chek pastidagi yangi yil tabrigi: «{GREETING}» + {year} + Instagram.
+Chek pastidagi yangi yil tabrigi: «{year}-YIL — {GREETING}» + Instagram.
 ESC/POS raster (GS v 0) — oq fon, qora yozuv. tools/chek_tabrik_yasash.py
 bilan yasalgan; qo'lda tahrirlanmaydi.
 """

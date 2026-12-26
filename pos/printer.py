@@ -121,8 +121,8 @@ THANK_YOU = [
 NEW_YEAR_FROM = date(2026, 12, 1)
 NEW_YEAR_UNTIL = date(2027, 1, 31)
 NEW_YEAR = [
-    "YANGI YILINGIZ BILAN!",
-    "2027",
+    "2027-YIL",
+    "SEVIMLI YILINGIZ BO'LSIN!",
     "Instagram: @sevimlimarket.uz",
 ]
 

@@ -189,15 +189,15 @@ class SalomBannerTest(unittest.TestCase):
         for day in (date(2026, 12, 26), date(2027, 1, 1), date(2027, 1, 31)):
             self.assertTrue(printer.new_year_active(day))
             lines = printer.thank_you_lines(day)
-            self.assertIn("YANGI YILINGIZ BILAN!", lines)
-            self.assertIn("2027", lines)
+            self.assertIn("SEVIMLI YILINGIZ BO'LSIN!", lines)
+            self.assertIn("2027-YIL", lines)
             self.assertIn("Instagram: @sevimlimarket.uz", lines)
         for day in (date(2026, 11, 30), date(2027, 2, 1), date(2027, 12, 26)):
             self.assertFalse(printer.new_year_active(day))
         with mock.patch.object(printer, "new_year_active", return_value=True):
             self.assertEqual(printer._thanks_bytes("80"), NEWYEAR_80)
             bar = printer._thank_you_bar(48)
-            self.assertIn(b"YANGI YILINGIZ BILAN!", bar)
+            self.assertIn(b"SEVIMLI YILINGIZ BO'LSIN!", bar)
             self.assertNotIn(printer.REVERSE_ON, bar)
         with mock.patch.object(printer, "new_year_active", return_value=False):
             self.assertEqual(printer._thanks_bytes("80"), THANKS_80)
