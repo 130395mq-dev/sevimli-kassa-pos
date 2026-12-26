@@ -24,7 +24,7 @@ import sys
 import tempfile
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -115,6 +115,28 @@ THANK_YOU = [
     "Instagram: @sevimlimarket.uz",
 ]
 
+#: Yangi yil tabrigi (2026-12-26, egasi so'radi): shu sanalar orasida salom
+#: o'rniga chiqadi, keyin o'zi eski salomga qaytadi. Rasm — receipt_newyear
+#: (tools/chek_tabrik_yasash.py).
+NEW_YEAR_FROM = date(2026, 12, 1)
+NEW_YEAR_UNTIL = date(2027, 1, 31)
+NEW_YEAR = [
+    "YANGI YILINGIZ BILAN!",
+    "2027",
+    "Instagram: @sevimlimarket.uz",
+]
+
+
+def new_year_active(today: date | None = None) -> bool:
+    """Bugun yangi yil tabrigi chiqadigan kunmi."""
+    today = today or date.today()
+    return NEW_YEAR_FROM <= today <= NEW_YEAR_UNTIL
+
+
+def thank_you_lines(today: date | None = None) -> list[str]:
+    """Chek pastidagi yozuv (matn ko'rinishi): tabrik yoki odatdagi salom."""
+    return NEW_YEAR if new_year_active(today) else THANK_YOU
+
 
 def _logo_bytes(paper: str) -> bytes:
     """Chek tepasидаги logo — oldindan tayyorlangan ESC/POS raster."""
@@ -138,6 +160,9 @@ def _thanks_bytes(paper: str) -> bytes:
     """Pastdagi salom bar — chiroyli shrift bilan chizilgan ESC/POS
     raster (oq fon, qora yozuv). Oldindan tayyorlangan."""
     try:
+        if new_year_active():
+            from .receipt_newyear import NEWYEAR_58, NEWYEAR_80
+            return NEWYEAR_58 if str(paper) == "58" else NEWYEAR_80
         from .receipt_thanks import THANKS_58, THANKS_80
         return THANKS_58 if str(paper) == "58" else THANKS_80
     except Exception:
@@ -153,7 +178,7 @@ def _thank_you_bar(width: int) -> bytes:
     out = bytearray()
     out += ALIGN_LEFT
     rule = "-" * width
-    lines = [rule] + [t.center(width)[:width] for t in THANK_YOU] + [rule]
+    lines = [rule] + [t.center(width)[:width] for t in thank_you_lines()] + [rule]
     for ln in lines:
         out += _encode(ln) + b"\r\n"
     return bytes(out)
@@ -167,7 +192,7 @@ def print_sale(text: str, printer: str = "", paper: str = "80",
     Fayl har holda saqlanadi (chop etilmasа ham chek qoladi).
     """
     # Arxiv/zaxira uchun matn versiyasi — salom oddiy matn bilan.
-    plain = text + "\n" + "\n".join(_center_txt(t, width) for t in THANK_YOU) + "\n"
+    plain = text + "\n" + "\n".join(_center_txt(t, width) for t in thank_you_lines()) + "\n"
     path = save(plain, name)
 
     try:

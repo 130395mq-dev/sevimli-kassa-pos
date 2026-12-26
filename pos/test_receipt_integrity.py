@@ -159,9 +159,45 @@ class SalomBannerTest(unittest.TestCase):
             self.assertLess(black / (len(body) * 8), 0.35)
 
     def test_fallback_text_has_greeting_and_no_reverse_mode(self):
+        from datetime import date
+        from unittest import mock
         from pos import printer
         self.assertIn("UYDAGILARGA BIZDAN SALOM!", printer.THANK_YOU)
         self.assertIn("Instagram: @sevimlimarket.uz", printer.THANK_YOU)
-        bar = printer._thank_you_bar(48)
+        with mock.patch.object(printer, "new_year_active", return_value=False):
+            bar = printer._thank_you_bar(48)
         self.assertNotIn(printer.REVERSE_ON, bar)
         self.assertIn(b"UYDAGILARGA BIZDAN SALOM!", bar)
+        self.assertEqual(printer.thank_you_lines(date(2027, 2, 1)),
+                         printer.THANK_YOU)
+
+    def test_new_year_banner_fits_paper_and_is_mostly_white(self):
+        from pos.receipt_newyear import NEWYEAR_58, NEWYEAR_80
+        for data, paper_bytes in ((NEWYEAR_80, 72), (NEWYEAR_58, 48)):
+            width_bytes, height, body = self._raster(data)
+            self.assertEqual(width_bytes, paper_bytes)
+            self.assertGreater(height, 60)
+            black = sum(bin(b).count("1") for b in body)
+            self.assertLess(black / (len(body) * 8), 0.35)
+
+    def test_new_year_greeting_only_in_its_dates(self):
+        from datetime import date
+        from unittest import mock
+        from pos import printer
+        from pos.receipt_newyear import NEWYEAR_80
+        from pos.receipt_thanks import THANKS_80
+        for day in (date(2026, 12, 26), date(2027, 1, 1), date(2027, 1, 31)):
+            self.assertTrue(printer.new_year_active(day))
+            lines = printer.thank_you_lines(day)
+            self.assertIn("YANGI YILINGIZ BILAN!", lines)
+            self.assertIn("2027", lines)
+            self.assertIn("Instagram: @sevimlimarket.uz", lines)
+        for day in (date(2026, 11, 30), date(2027, 2, 1), date(2027, 12, 26)):
+            self.assertFalse(printer.new_year_active(day))
+        with mock.patch.object(printer, "new_year_active", return_value=True):
+            self.assertEqual(printer._thanks_bytes("80"), NEWYEAR_80)
+            bar = printer._thank_you_bar(48)
+            self.assertIn(b"YANGI YILINGIZ BILAN!", bar)
+            self.assertNotIn(printer.REVERSE_ON, bar)
+        with mock.patch.object(printer, "new_year_active", return_value=False):
+            self.assertEqual(printer._thanks_bytes("80"), THANKS_80)

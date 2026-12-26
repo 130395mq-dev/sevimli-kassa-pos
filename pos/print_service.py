@@ -84,7 +84,7 @@ class PrintService(QObject):
         # lose the receipt text. The sale itself is already durable in SQLite.
         try:
             plain = text + "\n" + "\n".join(t.center(width)[:width]
-                                             for t in printer.THANK_YOU) + "\n"
+                                             for t in printer.thank_you_lines()) + "\n"
             path = printer.save(plain, name)
         except Exception:
             logger.exception("Receipt archive failed; sale is in history")
